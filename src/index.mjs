@@ -74,7 +74,7 @@ function readStory(story, ctx) {
     if (E.structures[id]) return E.structures[id];
     const dir = find('structure', isStructure, id, at), file = path.join(dir, 'structure.yaml'), c = ctx.readYaml(file, Structure);
     const t = ctx.translatorFor({ defaultLang: c.default_language, dir, where: rel(file) });
-    const images = c.images.map(ref => ctx.resolveImage(scope, ref, rel(file)));
+    const images = c.images.map(ref => ctx.resolveImage(scope, ref, rel(file))).filter(Boolean);
     E.folders.push({ kind: 'structure', id, dir: rel(dir), defaultLang: c.default_language, translator: t });
     return E.structures[id] = { id, kind: 'structure', name: t.tr(c.name, 'structure.name'), subtitle: Object.fromEntries(langs.map(l => [l, c.latin ?? ''])), text: c.role ? t.tr(c.role, 'structure.role') : ctx.emptyText(), source: c.source ?? null, images,
       facts: c.facts.map((f, i) => ({ label: t.tr(f.label, `structure.facts.${i}.label`), value: t.tr(f.value, `structure.facts.${i}.value`, { shared: true }) })) };
