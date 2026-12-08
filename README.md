@@ -1,12 +1,15 @@
 # Beden
 
-The body engine of the Open Book Network: a three.js viewport over anatomical models whose parts are named, so
-that a page can show, light, ghost or cut them.
+The body engine of the Open Book Network. It shows anatomical models in three.js. Every part of a model has a
+name, so a page can show, light, ghost or cut it.
+
+Beden runs under [kitap](https://github.com/openbooknetwork/kitap), which builds the book.
 
 ## Models
 
-A story's model is `content/<story>/shared/models/<id>/model.yaml` and the `model.glb` built beside it from
-BodyParts3D (The Database Center for Life Science, CC BY-SA 2.1 Japan). Each part names a BodyParts3D concept:
+A story's model is `content/<story>/shared/models/<id>/model.yaml`, with the `model.glb` built beside it. The
+meshes come from BodyParts3D (The Database Center for Life Science, CC BY-SA 2.1 Japan), and each part names a
+BodyParts3D concept:
 
 ```yaml
 file: model.glb
@@ -20,8 +23,8 @@ parts:
 node bin/beden.mjs model content/<story>/shared/models/<id> --obj ~/.cache/beden/bodyparts3d/isa_BP3D_4.0_obj_99 --lists ~/.cache/beden/bodyparts3d
 ```
 
-The command welds each part's element meshes into one, writes `model.glb` with one node per part and the sha256
-into `model.yaml`.
+The command welds each part's meshes into one, writes `model.glb` with one node per part, and writes the file's
+sha256 into `model.yaml`.
 
 ### Parts from Z-Anatomy
 
@@ -82,10 +85,21 @@ beden:
   labels: [{ part: aorta, text: "aorta" }]
 ```
 
-A page shows what its own fields say. In `src/client.js`, `view(page, ...)` works out the whole look of the scene
+`labels` show as callouts: a dot on the part, the label in a column beside the lit parts, and a line between them, so
+small parts stay in sight.
+
+## How a page is drawn
+
+A page shows what its own fields say, and nothing of the page before it. In `src/client.js`, `view(page, ...)` works out the whole look of the scene
 from the page alone, with a value for every field a page leaves out, and `paint(view, meshes)` writes all of it onto
 every part. The flow pulse and the glow of a part a text link points at are worked out again each frame on top of the
 view. `test/view.test.mjs` paints every pair of its pages in both orders and fails when one page shows in the next.
 
-`labels` show as callouts: a dot on the part, the label in a column beside the lit parts, and a line between them, so
-small parts stay in sight. `callouts()` places them anew every frame as the camera moves.
+`callouts()` places the labels anew every frame as the camera moves.
+
+## Work on it
+
+```
+npm install
+npm test
+```
